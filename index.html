@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food! — Interactive English Lesson</title>
+<style>
+:root{
+ --ink:#23304f;--muted:#66718d;--pink:#ff6fae;--yellow:#ffd45e;--blue:#6bc9f5;
+ --green:#65d6a5;--purple:#a995ff;--orange:#ffad66;--paper:#fffdf8;
+ --shadow:0 12px 30px rgba(48,57,99,.13);--radius:25px
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff1f7,#effaff 48%,#fff8dc);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+.app{max-width:1500px;margin:auto;padding:18px 24px 30px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:14px}
+.brand{font-weight:1000;font-size:clamp(22px,2.4vw,34px);letter-spacing:.3px}
+.brand span{color:#ff5d9c}
+.top-actions{display:flex;gap:9px;flex-wrap:wrap}
+.small-btn{background:white;border-radius:14px;padding:11px 16px;font-weight:800;color:var(--ink);box-shadow:0 4px 12px #35406b16;font-size:17px}
+.progress{height:9px;background:#ffffffa8;border-radius:20px;overflow:hidden;margin-bottom:17px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple),var(--blue));transition:width .25s}
+.screen{display:none;flex:1;animation:appear .25s ease}
+.screen.active{display:flex;flex-direction:column}
+@keyframes appear{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(38px,5vw,68px);line-height:1.04;margin:6px 0 12px;font-weight:1000}
+h2{font-size:clamp(30px,3.7vw,48px);margin:4px 0 10px}
+h3{font-size:clamp(23px,2.4vw,31px);margin:0 0 8px}
+p,.instruction{font-size:clamp(20px,2vw,27px);line-height:1.35}
+.subtitle{font-size:clamp(21px,2.2vw,29px);color:var(--muted);max-width:900px}
+.card{background:#ffffffed;border:2px solid #fff;border-radius:var(--radius);padding:clamp(18px,2.3vw,30px);box-shadow:var(--shadow)}
+.hero{background:linear-gradient(120deg,#ffdeec,#fff1bd 55%,#dff6ff);border-radius:34px;padding:clamp(25px,4vw,58px);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:"🍓 🥛 🍞 🍫";position:absolute;right:4%;bottom:8%;font-size:clamp(40px,6vw,82px);opacity:.85}
+.eyebrow{display:inline-block;background:#fff;border-radius:100px;padding:9px 16px;font-size:17px;font-weight:900;color:#9a4c80;margin-bottom:10px}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.menu-item{min-height:135px;text-align:left;border-radius:22px;padding:20px;background:white;box-shadow:var(--shadow);border:3px solid transparent;transition:.18s;color:var(--ink)}
+.menu-item:hover{transform:translateY(-4px);border-color:var(--yellow)}
+.menu-item .emoji{font-size:38px;display:block;margin-bottom:8px}
+.menu-item strong{display:block;font-size:clamp(19px,1.8vw,25px)}
+.menu-item small{font-size:16px;color:var(--muted)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.food-card{background:white;border-radius:22px;padding:15px;text-align:center;box-shadow:var(--shadow);border:3px solid transparent}
+.food-card svg{width:100%;height:130px;display:block}
+.food-card strong{font-size:clamp(20px,2vw,27px)}
+.food-card small{display:block;font-size:17px;color:var(--muted);margin-top:5px}
+.big-btn{padding:16px 25px;border-radius:17px;font-size:clamp(19px,2vw,25px);font-weight:900;background:var(--ink);color:white;box-shadow:0 5px 0 #111b35}
+.big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #111b35}
+.pink{background:var(--pink);color:#4b2440;box-shadow:0 5px 0 #d94d8c}
+.yellow{background:var(--yellow);color:#59451a;box-shadow:0 5px 0 #d9ad39}
+.green{background:var(--green);color:#164c3a;box-shadow:0 5px 0 #35ae7c}
+.blue{background:var(--blue);color:#174a66;box-shadow:0 5px 0 #369dcc}
+.option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.option{background:white;border:3px solid #e8eaf4;border-radius:18px;padding:18px;font-size:clamp(21px,2.2vw,29px);font-weight:900;color:var(--ink);text-align:center}
+.option:hover{border-color:var(--purple)}
+.option.selected{border-color:#6a58d8;background:#f1eeff}
+.option.correct{border-color:#31b981;background:#e8fff5}
+.option.wrong{border-color:#f05d83;background:#fff0f4}
+.feedback{min-height:42px;font-size:clamp(19px,2vw,25px);font-weight:900;margin:12px 0}
+.feedback.good{color:#13885d}.feedback.bad{color:#c43d68}
+.tag{display:inline-block;padding:8px 13px;border-radius:100px;background:#f0edff;color:#5141a8;font-weight:900;font-size:16px}
+.phrase-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.phrase-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7f8ff;padding:13px 16px;border-radius:15px;font-size:clamp(19px,2vw,25px);font-weight:800}
+select{font:inherit;font-size:clamp(18px,1.8vw,23px);font-weight:800;border:2px solid #c9cdef;border-radius:12px;padding:9px;background:white;color:var(--ink);max-width:55%}
+.basket-area{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}
+.basket{border-radius:24px;padding:18px;min-height:250px;border:4px dashed #8bc9e7;background:#effaff}
+.basket.much{border-color:#f1adca;background:#fff1f7}
+.basket h3{text-align:center}
+.food-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.chip{padding:11px 15px;border-radius:13px;background:white;border:2px solid #dfe4f4;font-size:19px;font-weight:800;color:var(--ink);cursor:pointer}
+.chip.active{background:#fff0bf;border-color:#e7ad24}
+.chip.correct{border-color:#31b981;background:#e8fff5}
+.chip.wrong{border-color:#f05d83;background:#fff0f4}
+.word-bank{background:#fff;border-radius:20px;padding:15px;box-shadow:var(--shadow)}
+.dual-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.answer-line{font-size:clamp(20px,2vw,26px);padding:13px;border-radius:14px;background:#f6f7ff;margin:8px 0}
+input[type=text]{font:inherit;font-size:22px;border:2px solid #cbd0e5;border-radius:12px;padding:10px;width:180px}
+.quiz-row{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;padding:12px 15px;border-radius:15px;background:#f7f8ff;margin:9px 0;font-size:clamp(19px,2vw,25px)}
+.quiz-row select{max-width:220px}
+.missing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin:18px 0}
+.missing-item{background:white;border-radius:18px;padding:12px;text-align:center;box-shadow:var(--shadow);border:3px solid transparent}
+.missing-item svg{height:105px;width:100%}
+.missing-item strong{font-size:19px}
+.team-score{background:#fff8df;border-radius:18px;padding:14px 20px;font-size:23px;font-weight:900}
+footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.nav-btn{background:#ffffffdd;border:2px solid white;padding:13px 20px;border-radius:15px;font-size:19px;font-weight:900;color:var(--ink)}
+.hidden{display:none!important}
+.note{font-size:17px;color:var(--muted)}
+.order-words{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.order-word{padding:10px 14px;border-radius:12px;background:white;border:2px solid #dfe4f4;font-size:19px;font-weight:800;cursor:pointer}
+.order-word.active{background:#fff0bf;border-color:#e7ad24}
+.order-word.used{opacity:.35;text-decoration:line-through}
+.answer-zone{min-height:52px;border:3px dashed #c9cdef;border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;background:#fbfcff}
+.answer-zone .order-word{border-style:solid}
+.pack-prompt{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.pack-prompt svg{width:150px;height:130px}
+.pack-options{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pack-option{padding:13px 18px;border-radius:14px;background:white;border:3px solid #e8eaf4;font-size:20px;font-weight:900;color:var(--ink)}
+.pack-option:hover{border-color:var(--purple)}
+.pack-option.selected{border-color:#6a58d8;background:#f1eeff}
+.pack-option.correct{border-color:#31b981;background:#e8fff5}
+.pack-option.wrong{border-color:#f05d83;background:#fff0f4}
+#warmImage{height:300px}
+#warmImage svg{width:100%;height:100%}
+.warm-wrap{max-width:780px;margin:0 auto;width:100%;text-align:center}
+@media(max-width:850px){.menu-grid{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:repeat(2,1fr)}.phrase-list{grid-template-columns:1fr}.missing-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.app{padding:12px}.menu-grid,.grid2,.grid3,.basket-area{grid-template-columns:1fr}.hero:after{display:none}.quiz-row{grid-template-columns:1fr}.quiz-row select{max-width:100%}header{align-items:flex-start;flex-direction:column}}
+@media print{header,footer,.progress{display:none}.screen{display:none!important}.screen.active{display:flex!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand">🍓 FOOD<span>!</span> <small style="font-size:16px;color:#66718d">English • Grade 4</small></div>
+ <div class="top-actions">
+  <button class="small-btn" onclick="goHome()">⌂ Главное меню</button>
+  <button class="small-btn" onclick="toggleFullscreen()">⛶ На весь экран</button>
+ </div>
+</header>
+<div class="progress"><div id="progressBar"></div></div>
+<main>
+<section class="screen active" id="home">
+ <div class="hero">
+  <span class="eyebrow">LET'S LEARN ENGLISH!</span>
+  <h1>Food &<br>Packaging</h1>
+  <p class="subtitle">Учимся говорить о продуктах, упаковках и количествах. Готовы? Let's go!</p>
+  <button class="big-btn pink" onclick="show('warmup')">START THE LESSON →</button>
+ </div>
+ <h2 style="margin-top:24px">Выберите задание</h2>
+ <div class="menu-grid">
+  <button class="menu-item" onclick="show('warmup')"><span class="emoji">🚀</span><strong>1. Take off / Take down</strong><small>Повторяем How many / How much</small></button>
+  <button class="menu-item" onclick="show('vocab')"><span class="emoji">🛍️</span><strong>2. Packaging words</strong><small>Изучаем 8 выражений</small></button>
+  <button class="menu-item" onclick="show('match')"><span class="emoji">🧩</span><strong>3. Complete the phrases</strong><small>Работа в парах</small></button>
+  <button class="menu-item" onclick="show('baskets')"><span class="emoji">🧺</span><strong>4. Food baskets</strong><small>How many / How much</small></button>
+  <button class="menu-item" onclick="show('grammar')"><span class="emoji">✏️</span><strong>5. Grammar practice</strong><small>Составь вопрос</small></button>
+  <button class="menu-item" onclick="show('exit')"><span class="emoji">⭐</span><strong>6. Exit ticket</strong><small>Проверяем, что запомнили</small></button>
+  <button class="menu-item" onclick="show('choose')"><span class="emoji">🎯</span><strong>Extra 1. Choose packaging</strong><small>Выбери подходящую упаковку</small></button>
+  <button class="menu-item" onclick="show('correct')"><span class="emoji">🕵️</span><strong>Extra 2. Correct mistakes</strong><small>Командная работа</small></button>
+  <button class="menu-item" onclick="show('missing')"><span class="emoji">👀</span><strong>Extra 3. What's missing?</strong><small>Какая упаковка исчезла?</small></button>
+ </div>
+</section>
+
+<section class="screen" id="warmup">
+ <span class="tag">5 MIN • WHOLE CLASS</span><h2>🚀 How many or how much?</h2>
+ <p class="instruction">Посмотрите на картинку. Назовите продукт и задайте вопрос: <b>How many…?</b> или <b>How much…?</b></p>
+ <div class="card warm-wrap">
+  <div id="warmImage"></div>
+  <button class="big-btn blue" id="warmNext" onclick="nextWarm()">NEXT →</button>
+  <div class="note" id="warmCount" style="margin-top:8px">1 / 5</div>
+ </div>
+</section>
+
+<section class="screen" id="vocab">
+ <span class="tag">8 MIN • NEW VOCABULARY</span><h2>🛍️ Packaging words</h2>
+ <p class="instruction">Посмотрите на картинки, послушайте учителя и повторите выражения.</p>
+ <div class="grid3" id="vocabGrid"></div>
+ <div class="card" style="margin-top:15px">
+  <h3>Remember the key words</h3>
+  <p style="margin:5px 0">packet • bar • kilo • loaf • jar • carton • bottle • tin</p>
+  <p class="note">Нажмите на карточку, чтобы увидеть перевод.</p>
+ </div>
+</section>
+
+<section class="screen" id="match">
+ <span class="tag">7 MIN • PAIR WORK</span><h2>🧩 Complete the phrases</h2>
+ <p class="instruction">Выберите все подходящие окончания. В некоторых заданиях правильных вариантов несколько.</p>
+ <div class="card">
+  <div id="matchArea"></div>
+  <div class="dual-actions"><button class="big-btn green" onclick="checkMatch()">CHECK ✓</button><button class="big-btn blue" onclick="nextMatch()">NEXT →</button></div>
+  <div class="feedback" id="matchFeedback"></div>
+  <div class="note" id="matchCount"></div>
+ </div>
+</section>
+
+<section class="screen" id="baskets">
+ <span class="tag">12 MIN • GROUP WORK</span><h2>🧺 Food baskets</h2>
+ <p class="instruction">Выберите слово, затем нажмите на нужную корзину. После каждого перемещения слово проверяется: зелёное — правильно, красное — ошибка. Можно продолжать.</p>
+ <div class="word-bank"><h3>Food words</h3><div class="food-chips" id="foodWords"></div></div>
+ <div class="basket-area">
+  <div class="basket"><h3>🧺 HOW MANY?</h3><div class="note" style="text-align:center">Countable nouns</div><div class="food-chips" id="manyBasket"></div><button class="big-btn blue" onclick="placeFood('many')">PUT HERE</button></div>
+  <div class="basket much"><h3>🧺 HOW MUCH?</h3><div class="note" style="text-align:center">Uncountable nouns</div><div class="food-chips" id="muchBasket"></div><button class="big-btn pink" onclick="placeFood('much')">PUT HERE</button></div>
+ </div>
+ <div class="dual-actions"><button class="big-btn green" onclick="checkBaskets()">CHECK ✓</button><button class="big-btn blue" onclick="resetBaskets()">RESET ↻</button></div>
+ <div class="feedback" id="basketFeedback"></div>
+ <p class="note">Для этого задания chicken — мясо, chocolate — шоколад как продукт, pizza и cake — еда в общем смысле.</p>
+</section>
+
+<section class="screen" id="grammar">
+ <span class="tag">7 MIN • WHOLE CLASS</span><h2>✏️ Make a question</h2>
+ <p class="instruction">Составьте вопрос из слов. Одно слово лишнее — many или much. Нажимайте на слова в правильном порядке, затем CHECK.</p>
+ <div class="card" id="grammarArea"></div>
+ <div class="dual-actions"><button class="big-btn green" onclick="checkGrammar()">CHECK ✓</button><button class="big-btn blue" onclick="nextGrammar()">NEXT →</button></div>
+ <div class="feedback" id="grammarFeedback"></div>
+ <div class="note" id="grammarCount"></div>
+</section>
+
+<section class="screen" id="exit">
+ <span class="tag">4 MIN • INDIVIDUAL</span><h2>⭐ Exit ticket</h2>
+ <p class="instruction">Выполните задание самостоятельно. Заполните все четыре пропуска.</p>
+ <div class="card" id="exitRows"></div>
+ <div class="dual-actions"><button class="big-btn green" onclick="checkExit()">CHECK MY ANSWERS</button><button class="big-btn blue" onclick="resetExit()">TRY AGAIN ↻</button></div>
+ <div class="feedback" id="exitFeedback"></div>
+</section>
+
+<section class="screen" id="choose">
+ <span class="tag">EXTRA • PACKAGING</span><h2>🎯 Choose the correct packaging</h2>
+ <p class="instruction">Посмотрите на продукт и выберите подходящую упаковку. Один продукт — один выбор.</p>
+ <div class="card" id="chooseArea"></div>
+ <div class="dual-actions"><button class="big-btn green" onclick="checkChoose()">CHECK ✓</button><button class="big-btn blue" onclick="nextChoose()">NEXT →</button></div>
+ <div class="feedback" id="chooseFeedback"></div>
+ <div class="note" id="chooseCount"></div>
+</section>
+
+<section class="screen" id="correct">
+ <span class="tag">EXTRA • TEAM WORK</span><h2>🕵️ Correct the mistakes</h2>
+ <p class="instruction">Работайте в группах. Найдите неправильные словосочетания и исправьте их. Нажмите SHOW ANSWERS, чтобы увидеть правильные варианты.</p>
+ <div class="team-score">🏆 Team score: <span id="teamScore">0</span> / 8</div>
+ <div class="card" id="correctRows" style="margin-top:15px"></div>
+ <div class="dual-actions"><button class="big-btn green" onclick="showCorrections()">SHOW ANSWERS ✓</button><button class="big-btn blue" onclick="resetCorrections()">RESET ↻</button></div>
+ <div class="feedback" id="correctFeedback"></div>
+</section>
+
+<section class="screen" id="missing">
+ <span class="tag">EXTRA • MEMORY GAME</span><h2>👀 What's missing?</h2>
+ <p class="instruction">Нажмите START ROUND — появятся 5 выражений, запомните их. Затем нажмите HIDE ONE: одна карточка исчезнет, а остальные перемешаются. Выберите, чего не хватает. Всего 10 раундов.</p>
+ <div class="card">
+  <div class="row spread"><strong style="font-size:23px" id="missingRound">Ready?</strong><button class="big-btn pink" id="missingAction" onclick="missingAction()">START ROUND</button></div>
+  <div class="missing-grid" id="missingGrid"></div>
+  <div class="row" style="margin-top:10px"><label for="missingAnswer" style="font-size:21px;font-weight:900">What's missing?</label><select id="missingAnswer"><option value="">Choose the phrase…</option></select><button class="big-btn green" onclick="checkMissing()">CHECK</button></div>
+  <div class="feedback" id="missingFeedback"></div>
+  <p class="note">10 раундов, каждый раз новая случайная пятёрка.</p>
+ </div>
+</section>
+</main>
+<footer>
+ <button class="nav-btn" onclick="prevScreen()">← Назад</button>
+ <span class="note" id="screenLabel">Главное меню</span>
+ <button class="nav-btn" onclick="nextScreen()">Далее →</button>
+</footer>
+</div>
+
+<script>
+const phrases=[
+ {a:"a packet of",b:"biscuits",ru:"пачка печенья",type:"packet"},
+ {a:"a bar of",b:"chocolate",ru:"плитка шоколада",type:"bar"},
+ {a:"a kilo of",b:"potatoes",ru:"килограмм картофеля",type:"kilo"},
+ {a:"a loaf of",b:"bread",ru:"буханка хлеба",type:"loaf"},
+ {a:"a jar of",b:"jam",ru:"банка варенья",type:"jar"},
+ {a:"a carton of",b:"milk",ru:"пакет молока",type:"carton"},
+ {a:"a bottle of",b:"Coke",ru:"бутылка колы",type:"bottle"},
+ {a:"a tin of",b:"beans",ru:"банка фасоли",type:"tin"}
+];
+const svgArt={
+ apple:`<svg viewBox="0 0 160 130"><path d="M80 34 Q75 12 95 8" stroke="#80512d" stroke-width="7" fill="none"/><path d="M86 22 Q108 4 120 18 Q106 35 86 22" fill="#55bd75"/><path d="M80 39 C46 20 17 51 27 88 C38 132 72 119 80 111 C91 122 124 126 135 88 C147 48 111 22 80 39" fill="#f35c69"/><ellipse cx="57" cy="58" rx="8" ry="13" fill="#ff9a9d"/></svg>`,
+ eggs:`<svg viewBox="0 0 160 130"><ellipse cx="80" cy="93" rx="64" ry="22" fill="#f0bd72"/><ellipse cx="48" cy="68" rx="21" ry="30" fill="#fffdf0" stroke="#e5d7b8" stroke-width="3"/><ellipse cx="81" cy="62" rx="22" ry="31" fill="#fffdf0" stroke="#e5d7b8" stroke-width="3"/><ellipse cx="112" cy="69" rx="21" ry="29" fill="#fffdf0" stroke="#e5d7b8" stroke-width="3"/></svg>`,
+ biscuits:`<svg viewBox="0 0 160 130"><circle cx="53" cy="70" r="30" fill="#e0a95e" stroke="#b07a35" stroke-width="4"/><circle cx="106" cy="60" r="32" fill="#e8b96c" stroke="#b07a35" stroke-width="4"/><circle cx="83" cy="100" r="26" fill="#e0a95e" stroke="#b07a35" stroke-width="4"/><g fill="#8b5a2b"><circle cx="45" cy="62" r="3"/><circle cx="60" cy="76" r="3"/><circle cx="56" cy="55" r="3"/><circle cx="100" cy="50" r="3"/><circle cx="114" cy="66" r="3"/><circle cx="94" cy="72" r="3"/><circle cx="76" cy="97" r="3"/><circle cx="90" cy="107" r="3"/></g></svg>`,
+ water:`<svg viewBox="0 0 160 130"><path d="M57 18 H103 L113 110 Q80 123 47 110 Z" fill="#b9eaff" stroke="#439fda" stroke-width="4"/><path d="M52 72 Q80 61 108 72 L112 108 Q80 119 48 108Z" fill="#5bbbea"/><path d="M63 18 L67 9 H93 L97 18" fill="none" stroke="#439fda" stroke-width="5"/><path d="M64 82 Q80 73 98 82" stroke="white" stroke-width="4" fill="none"/></svg>`,
+ rice:`<svg viewBox="0 0 160 130"><path d="M28 66 Q80 123 132 66 L119 107 Q80 132 41 107Z" fill="#75c5e8"/><path d="M30 66 Q80 40 130 66 Q80 92 30 66" fill="#fff" stroke="#4aa5d2" stroke-width="3"/><g fill="#fff1d2"><ellipse cx="55" cy="61" rx="7" ry="3"/><ellipse cx="76" cy="54" rx="8" ry="3"/><ellipse cx="98" cy="62" rx="8" ry="3"/><ellipse cx="68" cy="69" rx="8" ry="3"/><ellipse cx="91" cy="71" rx="8" ry="3"/></g></svg>`,
+ milk:`<svg viewBox="0 0 160 130"><path d="M52 25 L69 10 H99 L111 25 V115 H52Z" fill="#eaf8ff" stroke="#5aa8d8" stroke-width="4"/><path d="M69 10 V26 H111" fill="none" stroke="#5aa8d8" stroke-width="4"/><path d="M52 72 H111 V115 H52Z" fill="#6dc6ed"/><text x="81" y="96" font-size="17" text-anchor="middle" fill="#fff" font-weight="bold">MILK</text></svg>`,
+ lemonade:`<svg viewBox="0 0 160 130"><path d="M48 22 H112 L105 113 H55Z" fill="#ffe58c" stroke="#d7a82e" stroke-width="4"/><path d="M91 18 L111 4" stroke="#ed5b91" stroke-width="7"/><circle cx="79" cy="62" r="20" fill="#fff5bb" stroke="#e4b83c" stroke-width="3"/><path d="M79 42 V82 M59 62 H99" stroke="#e4b83c" stroke-width="2"/></svg>`,
+ packaging:{
+ packet:`<svg viewBox="0 0 160 130"><path d="M40 20 L120 20 L127 112 L33 112Z" fill="#ffd46a" stroke="#d49b31" stroke-width="4"/><path d="M40 20 L51 34 H110 L120 20" fill="#fff0b6" stroke="#d49b31" stroke-width="3"/><circle cx="80" cy="70" r="25" fill="#fff8e4"/><text x="80" y="77" text-anchor="middle" font-size="15" font-weight="bold" fill="#9d6330">BISCUITS</text></svg>`,
+ bar:`<svg viewBox="0 0 160 130"><rect x="28" y="28" width="104" height="76" rx="12" fill="#8d553d" stroke="#603a2d" stroke-width="4"/><path d="M48 29 V103 M80 29 V103 M112 29 V103 M28 66 H132" stroke="#c98a61" stroke-width="3"/><path d="M35 37 L125 95" stroke="#e8b28c" stroke-width="3"/></svg>`,
+ kilo:`<svg viewBox="0 0 160 130"><path d="M38 43 Q80 20 122 43 L112 112 H48Z" fill="#d9b17a" stroke="#a57a48" stroke-width="4"/><path d="M40 45 Q80 60 120 45" fill="none" stroke="#a57a48" stroke-width="4"/><g fill="#d4a05f"><circle cx="61" cy="69" r="13"/><circle cx="91" cy="68" r="14"/><circle cx="76" cy="94" r="14"/></g><text x="80" y="18" text-anchor="middle" font-size="17" fill="#805d32" font-weight="bold">1 KG</text></svg>`,
+ loaf:`<svg viewBox="0 0 160 130"><path d="M27 89 Q20 42 57 35 Q80 14 104 35 Q143 39 134 89 Q130 112 80 112 Q31 112 27 89" fill="#d99542" stroke="#a7652c" stroke-width="4"/><path d="M53 39 Q44 59 58 76 M79 29 Q68 52 82 72 M105 39 Q94 60 108 76" stroke="#f8d49b" stroke-width="8" fill="none"/></svg>`,
+ jar:`<svg viewBox="0 0 160 130"><rect x="49" y="35" width="62" height="76" rx="12" fill="#ff9eae" stroke="#bd5c76" stroke-width="4"/><rect x="44" y="23" width="72" height="17" rx="5" fill="#76bfe8" stroke="#448ab6" stroke-width="3"/><rect x="56" y="62" width="48" height="26" rx="5" fill="#fff5e8"/><text x="80" y="80" text-anchor="middle" font-size="13" fill="#a94d64" font-weight="bold">JAM</text></svg>`,
+ carton:`<svg viewBox="0 0 160 130"><path d="M48 36 L68 12 H101 L116 36 V112 H48Z" fill="#effaff" stroke="#5aa8d8" stroke-width="4"/><path d="M68 12 L72 36 H116" fill="none" stroke="#5aa8d8" stroke-width="4"/><rect x="48" y="67" width="68" height="45" fill="#6fc5eb"/><text x="82" y="94" text-anchor="middle" font-size="16" fill="white" font-weight="bold">MILK</text></svg>`,
+ bottle:`<svg viewBox="0 0 160 130"><path d="M68 16 H92 V37 Q111 48 111 65 V111 H49 V65 Q49 48 68 37Z" fill="#8bd8c0" stroke="#368e78" stroke-width="4"/><rect x="66" y="8" width="28" height="13" rx="3" fill="#e9a1bd"/><rect x="52" y="68" width="56" height="25" rx="4" fill="#fff2cb"/><text x="80" y="86" text-anchor="middle" font-size="15" fill="#8a5a31" font-weight="bold">COKE</text></svg>`,
+ tin:`<svg viewBox="0 0 160 130"><rect x="43" y="25" width="74" height="87" rx="10" fill="#c8d9e7" stroke="#6b8296" stroke-width="4"/><ellipse cx="80" cy="27" rx="37" ry="9" fill="#e9f1f8" stroke="#6b8296" stroke-width="3"/><rect x="48" y="56" width="64" height="33" rx="5" fill="#8ccf8e"/><text x="80" y="77" text-anchor="middle" font-size="14" fill="#275b3c" font-weight="bold">BEANS</text></svg>`
+ }
+};
+
+// ============ 1. Take off / Take down — только картинки ============
+// 3 countable (apples, eggs, biscuits) + 2 uncountable (water, rice), в разнобой
+const warmups=[
+ {food:"Apples",img:"apple",countable:true},
+ {food:"Eggs",img:"eggs",countable:true},
+ {food:"Biscuits",img:"biscuits",countable:true},
+ {food:"Water",img:"water",countable:false},
+ {food:"Rice",img:"rice",countable:false}
+];
+let warmOrder=[],warmIndex=0;
+
+function initWarm(){
+ warmOrder=shuffle(warmups.map((_,i)=>i));
+ warmIndex=0;
+ renderWarm();
+}
+function renderWarm(){
+ let w=warmups[warmOrder[warmIndex]];
+ document.getElementById("warmImage").innerHTML=art(w.img);
+ document.getElementById("warmCount").textContent=(warmIndex+1)+" / "+warmOrder.length;
+}
+function nextWarm(){
+ warmIndex=(warmIndex+1)%warmOrder.length;
+ renderWarm();
+}
+
+// общий переход по экранам
+let current="home";
+const order=["home","warmup","vocab","match","baskets","grammar","exit","choose","correct","missing"];
+const labels={home:"Главное меню",warmup:"Take off / Take down",vocab:"Packaging words",match:"Complete the phrases",baskets:"Food baskets",grammar:"Make a question",exit:"Exit ticket",choose:"Choose packaging",correct:"Correct the mistakes",missing:"What's missing?"};
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");current=id;document.getElementById("screenLabel").textContent=labels[id]||"";document.getElementById("progressBar").style.width=(order.indexOf(id)/(order.length-1)*100)+"%";if(id==="warmup")initWarm();if(id==="baskets")renderBaskets();if(id==="vocab")renderVocab();if(id==="match")renderMatch();if(id==="grammar")renderGrammar();if(id==="exit")renderExit();if(id==="choose")renderChoose();if(id==="correct")renderCorrections();if(id==="missing")renderMissing();window.scrollTo(0,0)}
+function goHome(){show("home")}
+function nextScreen(){let i=order.indexOf(current);show(order[Math.min(i+1,order.length-1)])}
+function prevScreen(){let i=order.indexOf(current);show(order[Math.max(i-1,0)])}
+function toggleFullscreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+function art(key){return key==="packet"||key==="bar"||key==="kilo"||key==="loaf"||key==="jar"||key==="carton"||key==="bottle"||key==="tin"?svgArt.packaging[key]:svgArt[key]||""}
+function shuffle(arr){return arr.sort(()=>Math.random()-0.5)}
+
+// ============ 2. Vocab ============
+function renderVocab(){let g=document.getElementById("vocabGrid");g.innerHTML=phrases.map(p=>`<button class="food-card" onclick="this.querySelector('small').classList.toggle('hidden')">${art(p.type)}<strong>${p.a} ${p.b}</strong><small class="hidden">${p.ru}</small></button>`).join("")}
+
+// ============ 3. Complete the phrases ============
+const matchData=[
+ {prompt:"a packet of ___", correct:["biscuits","crisps"], options:["biscuits","crisps","bread","milk"]},
+ {prompt:"a bar of ___", correct:["chocolate"], options:["chocolate","water","potatoes","jam"]},
+ {prompt:"a kilo of ___", correct:["potatoes","carrots"], options:["potatoes","carrots","bread","Coke"]},
+ {prompt:"a loaf of ___", correct:["bread"], options:["bread","beans","milk","chocolate"]},
+ {prompt:"a jar of ___", correct:["jam"], options:["jam","biscuits","milk","water"]},
+ {prompt:"a carton of ___", correct:["milk","juice"], options:["milk","juice","bread","beans"]},
+ {prompt:"a bottle of ___", correct:["water","juice","Coke"], options:["water","juice","Coke","bread"]},
+ {prompt:"a tin of ___", correct:["beans"], options:["beans","biscuits","milk","bread"]}
+];
+let matchIdx=0,selectedMatch=new Set();
+function renderMatch(){matchIdx=0;drawMatch()}
+function drawMatch(){
+ let d=matchData[matchIdx];
+ let area=document.getElementById("matchArea");
+ area.innerHTML=`<h3 style="font-size:clamp(26px,3vw,38px);margin-bottom:12px">${d.prompt}</h3>
+ <div class="option-grid">${d.options.map((o,i)=>`<button class="option" id="mo${i}" onclick="toggleMatchOption(${i})">${o}</button>`).join("")}</div>`;
+ document.getElementById("matchFeedback").textContent="";
+ document.getElementById("matchFeedback").className="feedback";
+ document.getElementById("matchCount").textContent=`${matchIdx+1} / ${matchData.length}`;
+}
+function toggleMatchOption(i){
+ let btn=document.getElementById("mo"+i);
+ if(selectedMatch.has(i)){selectedMatch.delete(i);btn.classList.remove("selected")}
+ else{selectedMatch.add(i);btn.classList.add("selected")}
+}
+function checkMatch(){
+ let d=matchData[matchIdx];
+ let chosen=[...selectedMatch].map(i=>d.options[i]);
+ let ok=chosen.length>0 && chosen.length===d.correct.length && chosen.every(c=>d.correct.includes(c)) && d.correct.every(c=>chosen.includes(c));
+ [...selectedMatch].forEach(i=>{
+  let btn=document.getElementById("mo"+i);
+  btn.classList.toggle("correct", d.correct.includes(d.options[i]));
+  btn.classList.toggle("wrong", !d.correct.includes(d.options[i]));
+ });
+ let f=document.getElementById("matchFeedback");
+ f.textContent=ok?"Correct! 🎉":`Правильные варианты: ${d.correct.join(", ")}`;
+ f.className="feedback "+(ok?"good":"bad");
+}
+function nextMatch(){matchIdx=(matchIdx+1)%matchData.length;selectedMatch.clear();drawMatch()}
+
+// ============ 4. Food baskets ============
+const manyWords=["vegetables","eggs","sandwiches","burgers","potatoes","biscuits","carrots","sausages","lemon","beans","mango","coconut","pineapple","tomato"];
+const muchWords=["chicken","ice cream","chocolate","water","lemonade","pizza","meat","milk","cake","orange juice","pasta","rice","popcorn","butter","flour","olive oil","sugar","salt","pepper"];
+let basketState={},basketSelected=null,basketChecked={};
+function renderBaskets(){basketState={};basketSelected=null;basketChecked={};[...manyWords,...muchWords].forEach(w=>basketState[w]="");document.getElementById("basketFeedback").textContent="";drawBaskets()}
+function drawBaskets(){
+ let words=document.getElementById("foodWords");
+ words.innerHTML=Object.keys(basketState).filter(w=>!basketState[w]).map(w=>`<button class="chip ${basketSelected===w?"active":""}" onclick="selectFood('${w}')">${w}</button>`).join("");
+ document.getElementById("manyBasket").innerHTML=Object.keys(basketState).filter(w=>basketState[w]==="many").map(w=>{
+  let cls="chip";
+  if(basketChecked[w]){cls+=(manyWords.includes(w)?" correct":" wrong")}
+  return `<span class="${cls}">${w}</span>`;
+ }).join("");
+ document.getElementById("muchBasket").innerHTML=Object.keys(basketState).filter(w=>basketState[w]==="much").map(w=>{
+  let cls="chip";
+  if(basketChecked[w]){cls+=(muchWords.includes(w)?" correct":" wrong")}
+  return `<span class="${cls}">${w}</span>`;
+ }).join("");
+}
+function selectFood(w){basketSelected=w;drawBaskets()}
+function placeFood(kind){
+ if(!basketSelected){document.getElementById("basketFeedback").textContent="Сначала выберите слово.";return}
+ basketState[basketSelected]=kind;
+ basketChecked[basketSelected]=true;
+ basketSelected=null;
+ drawBaskets();
+ document.getElementById("basketFeedback").textContent="";
+}
+function checkBaskets(){
+ let total=Object.keys(basketState).filter(w=>basketState[w]).length;
+ if(total===0){document.getElementById("basketFeedback").textContent="Сначала распределите слова.";return}
+ let score=0;
+ Object.entries(basketState).forEach(([w,v])=>{
+  if(!v)return;
+  if((manyWords.includes(w)&&v==="many")||(muchWords.includes(w)&&v==="much"))score++;
+ });
+ let f=document.getElementById("basketFeedback");
+ f.textContent=`Правильно: ${score} / ${total}`;
+ f.className="feedback "+(score===total?"good":"bad");
+}
+function resetBaskets(){renderBaskets()}
+
+// ============ 5. Make a question ============
+// Простые вопросы + лишнее слово many/much
+const grammarData=[
+ {words:["How","many","much","apples","are","in","the","fridge"],
+  correct:["How","many","apples","are","in","the","fridge"]},
+ {words:["How","many","much","milk","is","on","the","table"],
+  correct:["How","much","milk","is","on","the","table"]},
+ {words:["How","many","much","eggs","are","in","the","box"],
+  correct:["How","many","eggs","are","in","the","box"]},
+ {words:["How","many","much","water","is","in","the","bottle"],
+  correct:["How","much","water","is","in","the","bottle"]},
+ {words:["How","many","much","biscuits","are","on","the","plate"],
+  correct:["How","many","biscuits","are","on","the","plate"]},
+ {words:["How","many","much","rice","is","in","the","bag"],
+  correct:["How","much","rice","is","in","the","bag"]}
+];
+let grammarIdx=0,grammarAnswer=[];
+function renderGrammar(){grammarIdx=0;drawGrammar()}
+function drawGrammar(){
+ grammarAnswer=[];
+ let d=grammarData[grammarIdx];
+ document.getElementById("grammarArea").innerHTML=`
+ <h3 style="font-size:clamp(26px,3vw,38px);margin-bottom:12px">${grammarIdx+1}. Составьте вопрос:</h3>
+ <div class="answer-zone" id="grammarAnswer"></div>
+ <div class="order-words" id="grammarWords">${shuffle(d.words.slice()).map(w=>`<span class="order-word" data-word="${w}" onclick="pickWord(this)">${w}</span>`).join("")}</div>`;
+ document.getElementById("grammarFeedback").textContent="";
+ document.getElementById("grammarCount").textContent=`${grammarIdx+1} / ${grammarData.length}`;
+}
+function pickWord(el){
+ if(el.classList.contains("used"))return;
+ let w=el.dataset.word;
+ grammarAnswer.push(w);
+ el.classList.add("used");
+ renderGrammarAnswer();
+}
+function renderGrammarAnswer(){
+ document.getElementById("grammarAnswer").innerHTML=grammarAnswer.map((w,i)=>`<span class="order-word" onclick="unpickWord(${i})">${w}</span>`).join("");
+}
+function unpickWord(i){
+ let w=grammarAnswer[i];
+ grammarAnswer.splice(i,1);
+ document.querySelectorAll("#grammarWords .order-word").forEach(el=>{
+  if(!el.classList.contains("used"))return;
+  if(el.dataset.word===w)el.classList.remove("used");
+ });
+ renderGrammarAnswer();
+}
+function checkGrammar(){
+ let d=grammarData[grammarIdx];
+ let ok=grammarAnswer.length===d.correct.length && grammarAnswer.every((w,i)=>w===d.correct[i]);
+ let f=document.getElementById("grammarFeedback");
+ f.textContent=ok?"Correct! 🎉":`Правильный вопрос: ${d.correct.join(" ")}`;
+ f.className="feedback "+(ok?"good":"bad");
+}
+function nextGrammar(){grammarIdx=(grammarIdx+1)%grammarData.length;drawGrammar()}
+
+// ============ 6. Exit ticket ============
+const exitQs=[["A ______ of bread.", "loaf"],["A ______ of jam.","jar"],["______ eggs have you got?","How many"],["______ water do you drink?","How much"]];
+function renderExit(){document.getElementById("exitRows").innerHTML=exitQs.map((q,i)=>`<div class="quiz-row"><span>${i+1}. ${q[0]}</span><input id="ex${i}" type="text" aria-label="Answer ${i+1}"></div>`).join("");document.getElementById("exitFeedback").textContent=""}
+function checkExit(){let n=0;exitQs.forEach((q,i)=>{let e=document.getElementById("ex"+i);let ok=e.value.trim().toLowerCase()===q[1].toLowerCase();e.style.borderColor=ok?"#31b981":"#ed6a8c";if(ok)n++});let f=document.getElementById("exitFeedback");f.textContent=`Ваш результат: ${n} / 4. ${n>=3?"Отличная работа!":"Повторите выражения и попробуйте ещё раз."}`;f.className="feedback "+(n>=3?"good":"bad")}
+function resetExit(){renderExit()}
+
+// ============ 7. Choose packaging ============
+const chooseData=[
+ {product:"biscuits", img:"packet", correct:"packet", options:["packet","bar","bottle","jar"]},
+ {product:"chocolate", img:"bar", correct:"bar", options:["packet","bar","kilo","tin"]},
+ {product:"potatoes", img:"kilo", correct:"kilo", options:["loaf","jar","kilo","carton"]},
+ {product:"bread", img:"loaf", correct:"loaf", options:["bottle","loaf","tin","jar"]},
+ {product:"jam", img:"jar", correct:"jar", options:["packet","bar","jar","carton"]},
+ {product:"milk", img:"carton", correct:"carton", options:["tin","bottle","carton","bar"]},
+ {product:"Coke", img:"bottle", correct:"bottle", options:["bottle","kilo","loaf","packet"]},
+ {product:"beans", img:"tin", correct:"tin", options:["jar","bottle","tin","carton"]}
+];
+let chooseIdx=0,chosenPack=null;
+function renderChoose(){chooseIdx=0;drawChoose()}
+function drawChoose(){
+ chosenPack=null;
+ let d=chooseData[chooseIdx];
+ document.getElementById("chooseArea").innerHTML=`
+ <div class="pack-prompt">
+  <div>${art(d.img)}</div>
+  <div><h3>${d.product}</h3><p class="note">Choose the correct packaging.</p></div>
+ </div>
+ <div class="pack-options">${d.options.map(o=>`<button class="pack-option" id="po_${o}" onclick="choosePack('${o}')">a ${o} of ${d.product}</button>`).join("")}</div>`;
+ document.getElementById("chooseFeedback").textContent="";
+ document.getElementById("chooseCount").textContent=`${chooseIdx+1} / ${chooseData.length}`;
+}
+function choosePack(o){
+ chosenPack=o;
+ document.querySelectorAll(".pack-option").forEach(b=>b.classList.remove("selected","correct","wrong"));
+ let btn=document.getElementById("po_"+o);
+ if(btn)btn.classList.add("selected");
+}
+function checkChoose(){
+ if(!chosenPack){document.getElementById("chooseFeedback").textContent="Сначала выберите упаковку.";return}
+ let d=chooseData[chooseIdx];
+ let ok=chosenPack===d.correct;
+ let btn=document.getElementById("po_"+chosenPack);
+ if(btn){btn.classList.toggle("correct",ok);btn.classList.toggle("wrong",!ok)}
+ let f=document.getElementById("chooseFeedback");
+ f.textContent=ok?"Correct! 🎉":`Правильно: a ${d.correct} of ${d.product}`;
+ f.className="feedback "+(ok?"good":"bad");
+}
+function nextChoose(){chooseIdx=(chooseIdx+1)%chooseData.length;drawChoose()}
+
+// ============ 8. Correct the mistakes ============
+const corrections=["a bottle of biscuits","a bar of potatoes","a loaf of jam","a jar of bread","a carton of chocolate","a tin of milk","a kilo of Coke","a packet of beans"];
+const corrected=["a packet of biscuits","a kilo of potatoes","a jar of jam","a loaf of bread","a bar of chocolate","a carton of milk","a bottle of Coke","a tin of beans"];
+function renderCorrections(){
+ document.getElementById("correctRows").innerHTML=corrections.map((q,i)=>`<div class="quiz-row"><span>${i+1}. <b>${q}</b></span><span id="coRes${i}" class="note">?</span></div>`).join("");
+ document.getElementById("correctFeedback").textContent="";
+ document.getElementById("teamScore").textContent="0";
+}
+function showCorrections(){
+ corrected.forEach((q,i)=>{
+  let el=document.getElementById("coRes"+i);
+  el.textContent=q;
+  el.style.color="#13885d";
+  el.style.fontWeight="900";
+ });
+ document.getElementById("teamScore").textContent="8";
+ let f=document.getElementById("correctFeedback");
+ f.textContent="Правильные ответы показаны. Сравните с командами.";
+ f.className="feedback good";
+}
+function resetCorrections(){renderCorrections()}
+
+// ============ 9. What's missing ============
+const MISSING_TOTAL_ROUNDS=10;
+let missingStage=0;          // 0 — готов, 1 — показаны 5, 2 — спрятана одна
+let missingRoundCount=0;
+let missingSet=[];           // 5 фраз текущего раунда
+let missingHiddenPhrase=null;
+
+function renderMissing(){
+ missingStage=0;
+ missingRoundCount=0;
+ missingSet=[];
+ missingHiddenPhrase=null;
+ document.getElementById("missingGrid").innerHTML="";
+ document.getElementById("missingAnswer").innerHTML='<option value="">Choose the phrase…</option>';
+ document.getElementById("missingFeedback").textContent="";
+ document.getElementById("missingFeedback").className="feedback";
+ document.getElementById("missingRound").textContent="Ready?";
+ let btn=document.getElementById("missingAction");
+ btn.textContent="START ROUND";
+ btn.disabled=false;
+}
+
+function drawMissingGrid(items){
+ document.getElementById("missingGrid").innerHTML=items.map(p=>`<div class="missing-item">${art(p.type)}<strong>${p.a} ${p.b}</strong></div>`).join("");
+}
+
+function startMissingRound(){
+ missingRoundCount++;
+ missingSet=shuffle(phrases.slice()).slice(0,5);
+ missingHiddenPhrase=null;
+ drawMissingGrid(missingSet);
+ const s=document.getElementById("missingAnswer");
+ s.innerHTML='<option value="">Choose the phrase…</option>'+
+  missingSet.map((p,i)=>`<option value="${i}">${p.a} ${p.b}</option>`).join("");
+ document.getElementById("missingRound").textContent=`Round ${missingRoundCount} / ${MISSING_TOTAL_ROUNDS} — Remember them!`;
+ document.getElementById("missingFeedback").textContent="";
+ document.getElementById("missingFeedback").className="feedback";
+ document.getElementById("missingAction").textContent="HIDE ONE";
+ missingStage=1;
+}
+
+function hideMissingOne(){
+ let idx=Math.floor(Math.random()*missingSet.length);
+ missingHiddenPhrase=missingSet[idx];
+ let rest=shuffle(missingSet.filter((_,i)=>i!==idx));
+ drawMissingGrid(rest);
+ document.getElementById("missingRound").textContent=`Round ${missingRoundCount} / ${MISSING_TOTAL_ROUNDS} — What's missing?`;
+ document.getElementById("missingAction").textContent = missingRoundCount>=MISSING_TOTAL_ROUNDS ? "FINISH" : "NEXT ROUND";
+ missingStage=2;
+}
+
+function missingAction(){
+ if(missingStage===0){
+  if(missingRoundCount>=MISSING_TOTAL_ROUNDS){
+   document.getElementById("missingRound").textContent="Finished! Great job! 🎉";
+   document.getElementById("missingAction").disabled=true;
+   return;
+  }
+  startMissingRound();
+ } else if(missingStage===1){
+  hideMissingOne();
+ } else {
+  if(missingRoundCount>=MISSING_TOTAL_ROUNDS){
+   document.getElementById("missingRound").textContent="Finished! Great job! 🎉";
+   document.getElementById("missingAction").disabled=true;
+   return;
+  }
+  missingStage=0;
+  startMissingRound();
+ }
+}
+
+function checkMissing(){
+ let f=document.getElementById("missingFeedback");
+ if(missingStage!==2 || !missingHiddenPhrase){
+  f.textContent="Сначала нажмите START ROUND, затем HIDE ONE.";
+  f.className="feedback bad";
+  return;
+ }
+ let v=document.getElementById("missingAnswer").value;
+ if(v===""){f.textContent="Выберите вариант.";f.className="feedback bad";return}
+ let idx=Number(v);
+ let ok = missingSet[idx]===missingHiddenPhrase;
+ f.textContent = ok
+  ? `Correct! ${missingHiddenPhrase.a} ${missingHiddenPhrase.b} 🎉`
+  : `Not quite. The missing phrase is: ${missingHiddenPhrase.a} ${missingHiddenPhrase.b}`;
+ f.className="feedback "+(ok?"good":"bad");
+}
+
+show("home");
+</script>
+</body>
+</html>
